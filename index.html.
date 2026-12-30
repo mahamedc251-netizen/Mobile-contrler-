@@ -1,0 +1,148 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Controller</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+body {
+  background:#101827;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:20px;
+}
+h1 {color:#2196f3}
+.card {
+  background:#1e293b;
+  padding:20px;
+  border-radius:15px;
+  margin:15px auto;
+  max-width:400px;
+}
+button,input {
+  padding:13px;
+  margin:6px;
+  border:0;
+  border-radius:8px;
+  font-size:16px;
+}
+button {
+  background:#087cff;
+  color:white;
+}
+input {width:85%}
+#screen {
+  padding:30px;
+  background:#263b57;
+  border-radius:12px;
+  margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<h1>📱 Mobile Controller</h1>
+<p>Connect your two phones</p>
+
+<div class="card">
+<h3>Receiver Phone</h3>
+<button onclick="startReceiver()">Start Receiver</button>
+<p>Your ID:</p>
+<h2 id="myid">Not connected</h2>
+</div>
+
+<div class="card">
+<h3>Controller Phone</h3>
+<input id="remoteid" placeholder="Enter receiver ID">
+<br>
+<button onclick="connectPhone()">Connect Phone</button>
+<p id="status">Disconnected</p>
+</div>
+
+<div class="card">
+<h3>Remote Controls</h3>
+<button onclick="send('HOME')">HOME</button>
+<button onclick="send('BACK')">BACK</button>
+<button onclick="send('BLUE')">BLUE</button>
+<button onclick="send('RED')">RED</button>
+<button onclick="send('HELLO')">MESSAGE</button>
+</div>
+
+<div id="screen">
+<h2>Receiver Screen</h2>
+<p id="message">Waiting for command...</p>
+</div>
+
+<script>
+let peer;
+let connection;
+
+function startReceiver() {
+  peer = new Peer();
+
+  peer.on('open', id => {
+    document.getElementById('myid').innerText = id;
+  });
+
+  peer.on('connection', conn => {
+    connection = conn;
+
+    conn.on('open', () => {
+      document.getElementById('status').innerText =
+        'Connected successfully';
+    });
+
+    conn.on('data', command => {
+      document.getElementById('message').innerText =
+        'Command received: ' + command;
+
+      if(command === 'BLUE')
+        document.body.style.background = '#064b91';
+
+      if(command === 'RED')
+        document.body.style.background = '#8b2020';
+
+      if(command === 'HOME')
+        document.getElementById('message').innerText =
+          'Home demo button pressed';
+
+      if(command === 'BACK')
+        document.getElementById('message').innerText =
+          'Back demo button pressed';
+
+      if(command === 'HELLO')
+        alert('Hello from controller!');
+    });
+  });
+}
+
+function connectPhone() {
+  const id = document.getElementById('remoteid').value.trim();
+
+  if(!peer) peer = new Peer();
+
+  peer.on('open', () => {
+    connection = peer.connect(id);
+
+    connection.on('open', () => {
+      document.getElementById('status').innerText =
+        'Connected successfully';
+    });
+  });
+}
+
+function send(command) {
+  if(connection && connection.open) {
+    connection.send(command);
+  } else {
+    alert('Connect to receiver first!');
+  }
+}
+</script>
+
+</body>
+</html>
+
+HTML{'mobile I'm}
